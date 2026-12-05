@@ -2,67 +2,340 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffd6e8" />
+  <!--
+    Share preview. Social crawlers do not run the script below, so if you
+    change CARD.shareTitle or CARD.shareDescription, update these tags too.
+    The preview image is og.png (1200×630).
+  -->
   <title>My Valentine</title>
+  <meta name="description" content="You make the ordinary feel magical. Always yours, with all my love, Marcus." />
+  <link rel="canonical" href="https://galiffa.github.io/Valentine/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Valentine" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://galiffa.github.io/Valentine/" />
+  <meta property="og:title" content="Hey Gintare, can I steal your heart?" />
+  <meta property="og:description" content="You make the ordinary feel magical. Always yours, with all my love, Marcus." />
+  <meta property="og:image" content="https://galiffa.github.io/Valentine/og.png" />
+  <meta property="og:image:secure_url" content="https://galiffa.github.io/Valentine/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A pink Valentine card that asks Gintare: can I steal your heart?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hey Gintare, can I steal your heart?" />
+  <meta name="twitter:description" content="You make the ordinary feel magical. Always yours, with all my love, Marcus." />
+  <meta name="twitter:image" content="https://galiffa.github.io/Valentine/og.png" />
+  <meta name="twitter:image:alt" content="A pink Valentine card that asks Gintare: can I steal your heart?" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&amp;family=Nunito:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet" />
+  <script>
+    /* ============================================================
+       CARD — personalize the page here.
+       Names, the landing line, both love notes, the reasons, and
+       the signature are read from this block only.
+       If you change shareTitle or shareDescription, also update the
+       matching <title> and meta tags above (link previews do not
+       run this script). Replace og.png if the preview picture
+       should show different words.
+       ============================================================ */
+    const CARD = {
+      documentTitle: "My Valentine",
+      shareTitle: "Hey Gintare, can I steal your heart?",
+      shareDescription: "You make the ordinary feel magical. Always yours, with all my love, Marcus.",
+      intro: {
+        title: "Hey Gintare, can I steal your heart?",
+        subtitle: "Warning: clicking “Yes” may cause blushing, giggles, and extra cuddles.",
+        footnote: "P.S. The “No” button is a little shy.",
+        yesLabel: "Yes 💖",
+        noLabel: "No",
+      },
+      valentine: {
+        headline: "Happy Valentine’s Day, Gintare.",
+        subtitle: "You make the ordinary feel magical.",
+        message:
+          "Every day with you is my favorite kind of adventure — soft laughs, warm hugs, and a heart that feels perfectly at home. Thank you for being my sweetest yes.",
+      },
+      everyday: {
+        headline: "Thank you, pookie.",
+        subtitle: "I’m so happy to have you, Gintare.",
+        message:
+          "Even on ordinary days, you make everything softer, sweeter, and brighter. I love you so much, and I’m grateful for every moment we share.",
+      },
+      reasons: [
+        "Reason #1: You make me feel at home.",
+        "Reason #2: Your smile resets my whole day.",
+        "Reason #3: You make cozy feel like magic.",
+        "Reason #4: You are my favorite hello.",
+        "Reason #5: You make ordinary moments sparkle.",
+        "Reason #6: You are my safe place and my adventure.",
+      ],
+      signature: "Always yours, with all my love, Marcus.",
+      footer: "(P.S. If you smile reading this, my heart wins.)",
+      countdownToday: "It’s Valentine’s Day ✨",
+      countdownUpcoming: "Countdown to {year} Valentine’s Day",
+    };
+  </script>
   <style>
     :root {
       --rose-1: #ffd6e8;
       --rose-2: #ff9fc5;
       --rose-3: #ff5b9a;
       --rose-4: #c2185b;
+      --rose-btn: #cc2b6c;
       --cream: #fff6f9;
       --ink: #4a1831;
-      --gold: #ffb3c7;
+      --rose-text: #7a2b4f;
+      --reason: #a33d68;
+      --countdown: #b63c79;
+      --quiet: #775264;
       --shadow: rgba(74, 24, 49, 0.25);
+      --font-serif: "Cormorant Garamond", Georgia, "Iowan Old Style", Palatino, serif;
+      --font-sans: "Nunito", "Segoe UI", system-ui, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+
+    /* Author display rules must not override the hidden attribute. */
+    [hidden] { display: none !important; }
+
+    html {
+      color-scheme: light;
+      scrollbar-color: #ff6aa6 rgba(255, 219, 236, 0.7);
+      scrollbar-width: thin;
     }
 
-    html, body {
-      height: 100%;
-    }
+    html:not(.is-ready) body { visibility: hidden; }
+
+    html, body { overflow-x: hidden; }
+    html, body { overflow-x: clip; }
 
     body {
       margin: 0;
-      font-family: "Nunito", "Segoe UI", sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
       color: var(--ink);
       background:
         radial-gradient(1200px 700px at 10% -10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
         radial-gradient(1200px 700px at 110% 10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
         linear-gradient(120deg, var(--rose-1) 0%, #fff 40%, var(--rose-2) 100%);
-      overflow-x: hidden;
-      overflow-y: auto;
+      overscroll-behavior-x: none;
+    }
+
+    body:not(.reduce-motion) {
       animation: bgDrift 18s ease-in-out infinite alternate;
     }
 
-    .page {
-      min-height: 100vh;
+    ::selection {
+      background: #ffd0e4;
+      color: var(--ink);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .noscript {
+      max-width: 36rem;
+      margin: 15vh auto;
+      padding: 24px;
+      text-align: center;
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
       display: grid;
       place-items: center;
-      padding: 24px 16px 48px;
+      place-items: safe center;
+      overflow-x: clip;
+      overflow-y: auto;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      background:
+        radial-gradient(900px 600px at 10% -10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
+        radial-gradient(900px 600px at 110% 10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(120deg, var(--rose-1) 0%, #fff 40%, var(--rose-2) 100%);
+    }
+
+    .intro-card {
+      width: min(700px, 100%);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 26px;
+      box-shadow: 0 16px 40px var(--shadow);
+      padding: clamp(28px, 6vw, 56px);
+      text-align: center;
+      display: grid;
+      gap: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body:not(.reduce-motion) .intro-card {
+      animation: fadeInUp 0.8s ease both;
+    }
+
+    .intro-card::after {
+      content: "";
+      position: absolute;
+      inset: -40% -10%;
+      background: radial-gradient(circle, rgba(255, 125, 170, 0.25), rgba(255, 125, 170, 0));
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    body:not(.reduce-motion) .intro-card::after {
+      animation: glowPulse 6s ease-in-out infinite alternate;
+    }
+
+    .intro-card > * { position: relative; z-index: 1; }
+
+    .intro-title,
+    h1,
+    .signature,
+    .countdown-label,
+    .countdown-number {
+      font-family: var(--font-serif);
+    }
+
+    .intro-title {
+      font-size: clamp(2rem, 4.6vw, 3.2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .intro-subtitle {
+      margin: -6px 0 0;
+      font-size: clamp(0.95rem, 3.4vw, 1.15rem);
+      line-height: 1.45;
+      color: var(--rose-text);
+      text-wrap: balance;
+    }
+
+    .intro-footnote {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--quiet);
+    }
+
+    .intro-actions {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 168px;
+      width: min(320px, 100%);
+      margin: 0 auto;
+    }
+
+    .btn {
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.2;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:focus { outline: none; }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .btn-yes {
+      background: var(--rose-btn);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(204, 43, 108, 0.28);
+    }
+
+    body:not(.reduce-motion) .btn-yes {
+      animation: yesBounce 1.6s ease-in-out infinite;
+    }
+
+    .btn-no {
+      background: #fff;
+      color: var(--rose-text);
+      border: 1px solid rgba(194, 24, 91, 0.35);
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    body:not(.reduce-motion) .btn-no {
+      transition: left 0.22s ease, top 0.22s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-yes:hover { transform: translateY(-2px); }
+      .btn-no:hover { transform: translateY(-1px); }
+    }
+
+    .btn:active { transform: translateY(1px) scale(0.98); }
+
+    .page {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      place-items: safe center;
+      width: 100%;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(48px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
       position: relative;
     }
 
     .card {
-      width: min(920px, 92vw);
-      background: rgba(255, 255, 255, 0.78);
+      width: min(920px, 100%);
+      background: rgba(255, 246, 249, 0.92);
       border-radius: 22px;
       box-shadow: 0 16px 40px var(--shadow);
       position: relative;
       overflow: hidden;
       padding: 24px;
-      backdrop-filter: blur(8px);
-      animation: cardFloat 8s ease-in-out infinite;
-      transition: transform 0.4s ease, box-shadow 0.4s ease;
     }
 
-    .card:hover {
-      box-shadow: 0 28px 60px rgba(74, 24, 49, 0.28);
+    body:not(.reduce-motion) .card {
+      animation: cardFloat 8s ease-in-out infinite;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover { box-shadow: 0 28px 60px rgba(74, 24, 49, 0.28); }
     }
 
     .card::before,
@@ -74,17 +347,11 @@
       background: radial-gradient(circle, rgba(255, 91, 154, 0.35), rgba(255, 91, 154, 0));
       border-radius: 50%;
       z-index: 0;
+      pointer-events: none;
     }
 
-    .card::before {
-      top: -120px;
-      left: -80px;
-    }
-
-    .card::after {
-      bottom: -140px;
-      right: -60px;
-    }
+    .card::before { top: -120px; left: -80px; }
+    .card::after { bottom: -140px; right: -60px; }
 
     .content {
       position: relative;
@@ -92,20 +359,30 @@
       display: grid;
       gap: 20px;
       text-align: center;
+      overflow-wrap: break-word;
     }
 
     h1 {
-      font-family: "Cormorant Garamond", serif;
       font-size: clamp(2.2rem, 7.4vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
       margin: 0;
-      letter-spacing: 1px;
-      text-align: center;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+    }
+
+    h1:focus { outline: none; }
+
+    h1:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 4px;
     }
 
     .subtitle {
       font-size: clamp(0.98rem, 3.2vw, 1.25rem);
-      color: #7a2b4f;
+      color: var(--rose-text);
       margin: 0;
+      text-wrap: balance;
     }
 
     .message {
@@ -115,10 +392,24 @@
     }
 
     .signature {
-      font-family: "Cormorant Garamond", serif;
       font-size: clamp(1.1rem, 3.6vw, 1.6rem);
+      font-weight: 400;
       margin: 0;
+      text-wrap: balance;
     }
+
+    .reasons {
+      margin: 6px 0 0;
+      min-height: 2.7em;
+      font-size: 1rem;
+      line-height: 1.35;
+      color: var(--reason);
+      font-style: italic;
+      text-wrap: balance;
+    }
+
+    body:not(.reduce-motion) .reasons { transition: opacity 0.18s ease; }
+    .reasons.is-fading { opacity: 0; }
 
     .heart-row {
       display: flex;
@@ -126,6 +417,7 @@
       align-items: center;
       justify-content: center;
       margin: 4px 0;
+      max-width: 100%;
     }
 
     .heart {
@@ -136,8 +428,12 @@
       background: var(--rose-3);
       position: relative;
       transform: rotate(-45deg);
-      animation: pulse 2.2s infinite ease-in-out;
       margin: 0 calc(var(--heart-size) / 3);
+      flex: 0 0 auto;
+    }
+
+    body:not(.reduce-motion) .heart {
+      animation: pulse 2.2s infinite ease-in-out;
     }
 
     .heart::before,
@@ -150,49 +446,76 @@
       position: absolute;
     }
 
-    .heart::before {
-      top: calc(var(--heart-size) / -2);
-      left: 0;
-    }
-
-    .heart::after {
-      left: calc(var(--heart-size) / 2);
-      top: 0;
-    }
-
+    .heart::before { top: calc(var(--heart-size) / -2); left: 0; }
+    .heart::after { left: calc(var(--heart-size) / 2); top: 0; }
     .heart:nth-child(2) { animation-delay: 0.3s; }
     .heart:nth-child(3) { animation-delay: 0.6s; }
     .heart:nth-child(4) { animation-delay: 0.9s; }
 
-    .ribbon {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 18px;
-      background: rgba(255, 183, 203, 0.5);
-      border-radius: 999px;
+    .countdown {
+      margin: 20px auto 0;
+      max-width: 520px;
+      width: 100%;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(255, 240, 248, 0.94));
+      box-shadow: 0 12px 30px rgba(220, 70, 120, 0.18);
+      border: 1px solid rgba(231, 144, 183, 0.4);
+    }
+
+    .countdown-label {
+      margin: 0 0 10px;
       font-size: 0.95rem;
-      color: #7a2b4f;
-      width: fit-content;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      text-transform: uppercase;
+      text-wrap: balance;
+      color: var(--countdown);
     }
 
-    .cta {
-      display: inline-flex;
-      align-items: center;
+    .countdown.is-today .countdown-grid { display: none; }
+    .countdown.is-today .countdown-label { margin-bottom: 0; }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      padding: 12px 20px;
-      border-radius: 999px;
-      border: 1px solid rgba(194, 24, 91, 0.25);
-      background: #fff;
-      color: #7a2b4f;
-      text-decoration: none;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      width: fit-content;
     }
 
-    .cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 20px rgba(194, 24, 91, 0.15);
+    .countdown-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 72px;
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 0 0 1px rgba(225, 126, 164, 0.25);
+    }
+
+    .countdown-number {
+      font-size: 1.3rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+      color: #b4376a;
+    }
+
+    .countdown-text {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7b3d52;
+    }
+
+    .footer {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--quiet);
     }
 
     .floating-hearts {
@@ -200,17 +523,19 @@
       inset: 0;
       pointer-events: none;
       overflow: hidden;
+      contain: paint;
     }
 
     .float-heart {
       position: absolute;
+      top: 0;
       width: 18px;
       height: 18px;
       background: var(--rose-3);
-      opacity: 0.8;
+      opacity: 0;
       transform: rotate(-45deg);
-      animation: floatUp var(--duration) linear infinite;
-      filter: drop-shadow(0 6px 6px rgba(194, 24, 91, 0.25));
+      animation: floatUp var(--duration, 12s) linear infinite;
+      filter: drop-shadow(0 4px 4px rgba(194, 24, 91, 0.22));
     }
 
     .float-heart::before,
@@ -226,16 +551,70 @@
     .float-heart::before { top: -9px; left: 0; }
     .float-heart::after { left: 9px; top: 0; }
 
+    .reveal { opacity: 0; }
+
+    body:not(.reduce-motion) .reveal {
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .reveal:nth-child(1) { animation-delay: 0.12s; }
+    .reveal:nth-child(2) { animation-delay: 0.24s; }
+    .reveal:nth-child(3) { animation-delay: 0.36s; }
+    .reveal:nth-child(4) { animation-delay: 0.48s; }
+    .reveal:nth-child(5) { animation-delay: 0.6s; }
+    .reveal:nth-child(6) { animation-delay: 0.72s; }
+    .reveal:nth-child(7) { animation-delay: 0.84s; }
+
+    .sparkle-burst {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .sparkle-heart {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      background: radial-gradient(circle at 30% 30%, #fff, #ff7fb0);
+      transform: rotate(-45deg);
+      border-radius: 4px;
+      animation: sparkle-pop var(--sparkle-duration, 1.2s) ease-out forwards;
+    }
+
+    .sparkle-heart::before,
+    .sparkle-heart::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .sparkle-heart::before { top: -8px; left: 0; }
+    .sparkle-heart::after { left: 8px; top: 0; }
+
     @keyframes pulse {
       0%, 100% { transform: scale(1) rotate(-45deg); }
       50% { transform: scale(1.15) rotate(-45deg); }
     }
 
     @keyframes floatUp {
-      0% { transform: translateY(110vh) rotate(-45deg) scale(0.8); opacity: 0; }
-      10% { opacity: 0.8; }
-      90% { opacity: 0.9; }
-      100% { transform: translateY(-20vh) rotate(-45deg) scale(1.2); opacity: 0; }
+      0% {
+        transform: translateY(108vh) rotate(-45deg) scale(calc(var(--scale, 1) * 0.8));
+        opacity: 0;
+      }
+      12% { opacity: var(--alpha, 0.8); }
+      88% { opacity: var(--alpha, 0.8); }
+      100% {
+        transform: translateY(-18vh) rotate(-45deg) scale(var(--scale, 1));
+        opacity: 0;
+      }
     }
 
     @keyframes fadeInUp {
@@ -253,332 +632,14 @@
       100% { background-position: 10% 5%, 90% 8%, 100% 100%; }
     }
 
-    .reveal {
-      opacity: 0;
-      animation: fadeInUp 0.8s ease forwards;
+    @keyframes yesBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px) scale(1.03); }
     }
 
-    .reveal:nth-child(1) { animation-delay: 0.2s; }
-    .reveal:nth-child(2) { animation-delay: 0.4s; }
-    .reveal:nth-child(3) { animation-delay: 0.6s; }
-    .reveal:nth-child(4) { animation-delay: 0.8s; }
-    .reveal:nth-child(5) { animation-delay: 1s; }
-
-    .footer {
-      margin-top: 20px;
-      font-size: 0.9rem;
-      color: rgba(74, 24, 49, 0.6);
-    }
-
-    @media (max-width: 600px) {
-      .ribbon {
-        font-size: 0.85rem;
-      }
-
-      .cta {
-        width: 100%;
-        justify-content: center;
-      }
-    }
-
-    .intro-screen {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      background:
-        radial-gradient(900px 600px at 10% -10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
-        radial-gradient(900px 600px at 110% 10%, #fff 0%, rgba(255, 255, 255, 0) 60%),
-        linear-gradient(120deg, var(--rose-1) 0%, #fff 40%, var(--rose-2) 100%);
-      z-index: 10;
-      padding: 32px 20px;
-    }
-
-    .intro-card {
-      width: min(700px, 92vw);
-      background: rgba(255, 255, 255, 0.88);
-      border-radius: 26px;
-      box-shadow: 0 16px 40px var(--shadow);
-      padding: clamp(28px, 6vw, 56px);
-      text-align: center;
-      display: grid;
-      gap: 22px;
-      animation: fadeInUp 0.8s ease forwards;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .intro-card::after {
-      content: "";
-      position: absolute;
-      inset: -40% -10%;
-      background: radial-gradient(circle, rgba(255, 125, 170, 0.25), rgba(255, 125, 170, 0));
-      opacity: 0.7;
-      animation: glowPulse 6s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    .intro-card > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .intro-title {
-      font-family: \"Cormorant Garamond\", serif;
-      font-size: clamp(2rem, 4.6vw, 3.2rem);
-      margin: 0;
-    }
-
-    .intro-subtitle {
-      margin: -6px 0 0;
-      font-size: clamp(0.95rem, 3.4vw, 1.15rem);
-      color: #7a2b4f;
-    }
-
-    .intro-footnote {
-      margin: 0;
-      font-size: 0.9rem;
-      color: rgba(74, 24, 49, 0.75);
-    }
-
-    .intro-actions {
-      position: relative;
-      display: grid;
-      place-items: center;
-      min-height: 160px;
-      width: min(320px, 80vw);
-      margin: 0 auto;
-    }
-
-    .btn {
-      border: none;
-      font-family: \"Nunito\", \"Segoe UI\", sans-serif;
-      font-size: 1rem;
-      padding: 12px 26px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-yes {
-      background: var(--rose-3);
-      color: #fff;
-      box-shadow: 0 10px 20px rgba(255, 91, 154, 0.25);
-      animation: yesBounce 1.6s ease-in-out infinite;
-    }
-
-    .btn-yes:hover {
-      transform: translateY(-2px);
-    }
-
-    .btn-no {
-      background: #fff;
-      color: #7a2b4f;
-      border: 1px solid rgba(194, 24, 91, 0.25);
-      position: absolute;
-      transition: transform 0.2s ease, left 0.22s ease, top 0.22s ease;
-    }
-
-    .btn-no:hover {
-      transform: translateY(-1px);
-    }
-
-    .intro-hidden {
-      display: none;
-    }
-
-    .page-hidden {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease;
-    }
-
-    .page-visible {
-      opacity: 1;
-      pointer-events: auto;
-      transition: opacity 0.6s ease;
-    }
-
-    .countdown {
-      margin: 20px auto 0;
-      max-width: 520px;
-      padding: 16px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 240, 248, 0.9));
-      box-shadow: 0 12px 30px rgba(220, 70, 120, 0.18);
-      border: 1px solid rgba(231, 144, 183, 0.4);
-    }
-
-    .countdown-label {
-      margin: 0 0 10px;
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 0.95rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #c94c7c;
-    }
-
-    .countdown-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .countdown-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 8px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.8);
-      box-shadow: inset 0 0 0 1px rgba(225, 126, 164, 0.25);
-    }
-
-    .countdown-number {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 1.3rem;
-      color: #b4376a;
-    }
-
-    .countdown-text {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #7b3d52;
-    }
-
-    @media (min-width: 720px) {
-      .page {
-        padding: 48px 20px 80px;
-      }
-
-      .card {
-        border-radius: 28px;
-        box-shadow: 0 20px 50px var(--shadow);
-        padding: clamp(28px, 6vw, 64px);
-      }
-
-      .content {
-        gap: 28px;
-      }
-
-      h1 {
-        font-size: clamp(2.6rem, 5vw, 4.2rem);
-      }
-
-      .subtitle {
-        font-size: clamp(1rem, 2.2vw, 1.25rem);
-      }
-
-      .message {
-        font-size: clamp(1.05rem, 2.4vw, 1.35rem);
-      }
-
-      .signature {
-        font-size: clamp(1.2rem, 2.8vw, 1.6rem);
-      }
-
-      .heart-row {
-        gap: clamp(10px, 2vw, 12px);
-        margin: 8px 0;
-      }
-
-      .heart {
-        --heart-size: 28px;
-      }
-
-      .countdown {
-        margin: 24px auto 0;
-        padding: 18px 20px;
-      }
-
-      .countdown-label {
-        margin: 0 0 12px;
-        font-size: 1.1rem;
-      }
-
-      .countdown-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .countdown-number {
-        font-size: 1.6rem;
-      }
-
-      .countdown-text {
-        font-size: 0.75rem;
-      }
-    }
-
-    @media (max-width: 420px) {
-      .intro-actions {
-        min-height: 200px;
-        width: min(320px, 88vw);
-      }
-    }
-
-    @media (max-height: 740px) {
-      .page {
-        padding: 24px 16px 48px;
-      }
-
-      .card {
-        max-height: calc(100vh - 72px);
-      }
-
-      .content {
-        max-height: calc(100vh - 160px);
-        overflow-y: auto;
-        padding-right: 6px;
-      }
-    }
-
-    .reasons {
-      margin: 6px 0 0;
-      font-size: 1rem;
-      color: #b4517a;
-      font-style: italic;
-    }
-
-    .sparkle-burst {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .sparkle-heart {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      background: radial-gradient(circle at 30% 30%, #fff, #ff7fb0);
-      transform: rotate(-45deg);
-      border-radius: 4px;
-      animation: sparkle-pop var(--sparkle-duration, 1.2s) ease-out forwards;
-      opacity: 0.9;
-    }
-
-    .sparkle-heart::before,
-    .sparkle-heart::after {
-      content: "";
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      background: inherit;
-      border-radius: 50%;
-    }
-
-    .sparkle-heart::before {
-      top: -8px;
-      left: 0;
-    }
-
-    .sparkle-heart::after {
-      left: 8px;
-      top: 0;
+    @keyframes glowPulse {
+      0% { transform: scale(0.95); opacity: 0.5; }
+      100% { transform: scale(1.05); opacity: 0.85; }
     }
 
     @keyframes sparkle-pop {
@@ -592,19 +653,7 @@
       }
     }
 
-    @keyframes yesBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px) scale(1.03); }
-    }
-
-    @keyframes glowPulse {
-      0% { transform: scale(0.95); opacity: 0.5; }
-      100% { transform: scale(1.05); opacity: 0.85; }
-    }
-
-    ::-webkit-scrollbar {
-      width: 10px;
-    }
+    ::-webkit-scrollbar { width: 10px; }
 
     ::-webkit-scrollbar-track {
       background: rgba(255, 219, 236, 0.7);
@@ -617,304 +666,453 @@
       border: 2px solid rgba(255, 255, 255, 0.7);
     }
 
-    ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(180deg, #ff75b0, #ff3f8e);
+    @media (max-width: 420px) {
+      .intro-actions { min-height: 200px; }
+      .reasons { min-height: 3.4em; }
     }
 
-    html {
-      scrollbar-color: #ff6aa6 rgba(255, 219, 236, 0.7);
-      scrollbar-width: thin;
+    @media (min-width: 720px) {
+      .page {
+        padding:
+          max(48px, env(safe-area-inset-top))
+          max(20px, env(safe-area-inset-right))
+          max(80px, env(safe-area-inset-bottom))
+          max(20px, env(safe-area-inset-left));
+      }
+
+      .card {
+        border-radius: 28px;
+        box-shadow: 0 20px 50px var(--shadow);
+        padding: clamp(28px, 6vw, 64px);
+      }
+
+      .content { gap: 28px; }
+
+      h1 { font-size: clamp(2.6rem, 5vw, 4.2rem); }
+      .subtitle { font-size: clamp(1rem, 2.2vw, 1.25rem); }
+      .message { font-size: clamp(1.05rem, 2.4vw, 1.35rem); }
+      .signature { font-size: clamp(1.2rem, 2.8vw, 1.6rem); }
+      .reasons { min-height: 1.4em; }
+
+      .heart-row { gap: clamp(10px, 2vw, 12px); margin: 8px 0; }
+      .heart { --heart-size: 28px; }
+
+      .countdown { margin: 24px auto 0; padding: 18px 20px; }
+      .countdown-label { margin: 0 0 12px; font-size: 1.1rem; }
+      .countdown-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .countdown-number { font-size: 1.6rem; }
+      .countdown-text { font-size: 0.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+
+      .reveal { opacity: 1 !important; }
+      .float-heart, .sparkle-burst { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <section class="intro-screen" id="introScreen">
+  <noscript>
+    <style>html body { visibility: visible !important; }</style>
+    <p class="noscript">This Valentine needs JavaScript to open — the note, the countdown, and the shy “No” button.</p>
+  </noscript>
+
+  <section class="intro-screen" id="introScreen" aria-labelledby="introTitle">
     <div class="intro-card">
-      <h2 class="intro-title">Hey Gintare, can I steal your heart?</h2>
+      <h1 class="intro-title" id="introTitle"></h1>
       <div class="heart-row" aria-hidden="true">
         <span class="heart"></span>
         <span class="heart"></span>
         <span class="heart"></span>
         <span class="heart"></span>
       </div>
-      <p class="intro-subtitle">Warning: clicking “Yes” may cause blushing, giggles, and extra cuddles.</p>
+      <p class="intro-subtitle" id="introSubtitle"></p>
       <div class="intro-actions" id="introActions">
-        <button class="btn btn-yes" id="yesBtn">Yes 💖</button>
-        <button class="btn btn-no" id="noBtn">No</button>
+        <button class="btn btn-yes" id="yesBtn" type="button"></button>
+        <button class="btn btn-no" id="noBtn" type="button" aria-describedby="introFootnote"></button>
       </div>
-      <p class="intro-footnote">P.S. The “No” button is a little shy.</p>
+      <p class="intro-footnote" id="introFootnote"></p>
     </div>
   </section>
 
-  <div class="page page-hidden" id="mainPage">
+  <div class="page" id="mainPage" hidden inert>
     <div class="floating-hearts" aria-hidden="true"></div>
-
     <main class="card">
+      <ul class="visually-hidden" id="reasonsList" aria-label="Reasons"></ul>
       <div class="content">
-        <h1 class="reveal" id="headline">Happy Valentine’s Day</h1>
+        <h1 class="reveal" id="headline" tabindex="-1"></h1>
         <div class="heart-row reveal" aria-hidden="true">
           <span class="heart"></span>
           <span class="heart"></span>
           <span class="heart"></span>
           <span class="heart"></span>
         </div>
-        <p class="subtitle reveal" id="subtitle">You make the ordinary feel magical.</p>
-        <p class="reasons reveal" id="reasons">Reason #1: You make me feel at home.</p>
-
-        <p class="message reveal" id="message">
-          Every day with you is my favorite kind of adventure — soft laughs, warm hugs, and a heart that feels
-          perfectly at home. Thank you for being my sweetest yes.
-        </p>
-
-        <div class="countdown reveal" id="countdown" aria-live="polite">
-          <p class="countdown-label" id="countdownLabel">Countdown to Feb 14</p>
-          <div class="countdown-grid" role="presentation">
+        <p class="subtitle reveal" id="subtitle"></p>
+        <p class="reasons reveal" id="reasons" aria-hidden="true"></p>
+        <p class="message reveal" id="message"></p>
+        <div class="countdown reveal" id="countdown">
+          <p class="countdown-label" id="countdownLabel"></p>
+          <div class="countdown-grid">
             <div class="countdown-box">
               <span class="countdown-number" id="countdownDays">0</span>
               <span class="countdown-text">Days</span>
             </div>
             <div class="countdown-box">
-              <span class="countdown-number" id="countdownHours">0</span>
+              <span class="countdown-number" id="countdownHours">00</span>
               <span class="countdown-text">Hours</span>
             </div>
             <div class="countdown-box">
-              <span class="countdown-number" id="countdownMinutes">0</span>
+              <span class="countdown-number" id="countdownMinutes">00</span>
               <span class="countdown-text">Minutes</span>
             </div>
             <div class="countdown-box">
-              <span class="countdown-number" id="countdownSeconds">0</span>
+              <span class="countdown-number" id="countdownSeconds">00</span>
               <span class="countdown-text">Seconds</span>
             </div>
           </div>
         </div>
-
-        <p class="signature reveal">Always yours, with all my love, Marcus.</p>
-
-        <p class="footer">(P.S. If you smile reading this, my heart wins.)</p>
+        <p class="signature reveal" id="signature"></p>
+        <p class="footer" id="footer"></p>
       </div>
     </main>
   </div>
 
   <script>
-    const container = document.querySelector('.floating-hearts');
-    const heartCount = 28;
+    (function () {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduceMotion) document.body.classList.add("reduce-motion");
 
-    for (let i = 0; i < heartCount; i += 1) {
-      const heart = document.createElement('span');
-      heart.className = 'float-heart';
-      heart.style.left = `${Math.random() * 100}%`;
-      heart.style.animationDelay = `${Math.random() * 6}s`;
-      heart.style.setProperty('--duration', `${8 + Math.random() * 6}s`);
-      heart.style.opacity = `${0.4 + Math.random() * 0.6}`;
-      heart.style.transform = `scale(${0.6 + Math.random() * 0.8}) rotate(-45deg)`;
-      container.appendChild(heart);
-    }
+      const introScreen = document.getElementById("introScreen");
+      const mainPage = document.getElementById("mainPage");
+      const introTitle = document.getElementById("introTitle");
+      const introSubtitle = document.getElementById("introSubtitle");
+      const introFootnote = document.getElementById("introFootnote");
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const introActions = document.getElementById("introActions");
+      const headline = document.getElementById("headline");
+      const subtitle = document.getElementById("subtitle");
+      const reasons = document.getElementById("reasons");
+      const reasonsList = document.getElementById("reasonsList");
+      const message = document.getElementById("message");
+      const signature = document.getElementById("signature");
+      const footer = document.getElementById("footer");
+      const countdown = document.getElementById("countdown");
+      const countdownLabel = document.getElementById("countdownLabel");
+      const countdownDays = document.getElementById("countdownDays");
+      const countdownHours = document.getElementById("countdownHours");
+      const countdownMinutes = document.getElementById("countdownMinutes");
+      const countdownSeconds = document.getElementById("countdownSeconds");
+      const heartsLayer = document.querySelector(".floating-hearts");
 
-    const introScreen = document.getElementById('introScreen');
-    const mainPage = document.getElementById('mainPage');
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn = document.getElementById('noBtn');
-    const introActions = document.getElementById('introActions');
-    const headline = document.getElementById('headline');
-    const subtitle = document.getElementById('subtitle');
-    const reasons = document.getElementById('reasons');
-    const message = document.getElementById('message');
-    const countdownLabel = document.getElementById('countdownLabel');
-    const countdownDays = document.getElementById('countdownDays');
-    const countdownHours = document.getElementById('countdownHours');
-    const countdownMinutes = document.getElementById('countdownMinutes');
-    const countdownSeconds = document.getElementById('countdownSeconds');
+      const VALENTINE_MONTH = 1;
+      const VALENTINE_DATE = 14;
 
-    const isValentinesDay = (date) => date.getMonth() === 1 && date.getDate() === 14;
-    const reasonsList = [
-      'Reason #1: You make me feel at home.',
-      'Reason #2: Your smile resets my whole day.',
-      'Reason #3: You make cozy feel like magic.',
-      'Reason #4: You are my favorite hello.',
-      'Reason #5: You make ordinary moments sparkle.',
-      'Reason #6: You are my safe place and my adventure.',
-    ];
-    let reasonIndex = 0;
-    let reasonsTimer = null;
-    const setRevealCopy = () => {
-      if (isValentinesDay(new Date())) {
-        headline.textContent = "Happy Valentine’s Day, Gintare.";
-        subtitle.textContent = 'You make the ordinary feel magical.';
-        reasons.textContent = reasonsList[0];
-        message.textContent =
-          'Every day with you is my favorite kind of adventure — soft laughs, warm hugs, and a heart that feels perfectly at home. Thank you for being my sweetest yes.';
-        return;
+      function isValentinesDay(date) {
+        return date.getMonth() === VALENTINE_MONTH && date.getDate() === VALENTINE_DATE;
       }
 
-      headline.textContent = 'Thank you, pookie.';
-      subtitle.textContent = 'I’m so happy to have you, Gintare.';
-      reasons.textContent = reasonsList[0];
-      message.textContent =
-        'Even on ordinary days, you make everything softer, sweeter, and brighter. I love you so much, and I’m grateful for every moment we share.';
-    };
-
-    const startReasonsLoop = () => {
-      if (reasonsTimer) {
-        return;
-      }
-      reasonsTimer = window.setInterval(() => {
-        reasonIndex = (reasonIndex + 1) % reasonsList.length;
-        reasons.textContent = reasonsList[reasonIndex];
-      }, 3200);
-    };
-
-    const burstSparkles = () => {
-      const burst = document.createElement('div');
-      burst.className = 'sparkle-burst';
-      const count = 18;
-      for (let i = 0; i < count; i += 1) {
-        const spark = document.createElement('span');
-        spark.className = 'sparkle-heart';
-        const angle = (Math.PI * 2 * i) / count;
-        const distance = 80 + Math.random() * 60;
-        const x = Math.cos(angle) * distance;
-        const y = Math.sin(angle) * distance;
-        spark.style.setProperty('--sparkle-x', `${x}px`);
-        spark.style.setProperty('--sparkle-y', `${y}px`);
-        spark.style.setProperty('--sparkle-duration', `${0.9 + Math.random() * 0.6}s`);
-        burst.appendChild(spark);
-      }
-      document.body.appendChild(burst);
-      window.setTimeout(() => burst.remove(), 1600);
-    };
-
-    const getNextValentines = (fromDate) => {
-      const year = fromDate.getFullYear();
-      const valentinesThisYear = new Date(year, 1, 14, 0, 0, 0, 0);
-      if (fromDate <= valentinesThisYear) {
-        return valentinesThisYear;
-      }
-      return new Date(year + 1, 1, 14, 0, 0, 0, 0);
-    };
-
-    const updateCountdown = () => {
-      const now = new Date();
-      if (isValentinesDay(now)) {
-        countdownLabel.textContent = 'It’s Valentine’s Day ✨';
-        countdownDays.textContent = '0';
-        countdownHours.textContent = '0';
-        countdownMinutes.textContent = '0';
-        countdownSeconds.textContent = '0';
-        return;
+      function valentineMidnight(year) {
+        return new Date(year, VALENTINE_MONTH, VALENTINE_DATE, 0, 0, 0, 0);
       }
 
-      const target = getNextValentines(now);
-      const diffMs = target - now;
-      const totalSeconds = Math.max(Math.floor(diffMs / 1000), 0);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+      // Feb 14 counts for the whole local calendar day. The countdown
+      // points at next year only once that day has ended (local Feb 15).
+      function getNextValentines(fromDate) {
+        const year = fromDate.getFullYear();
+        const thisYear = valentineMidnight(year);
+        const dayAfter = new Date(year, VALENTINE_MONTH, VALENTINE_DATE + 1, 0, 0, 0, 0);
+        if (fromDate < dayAfter && fromDate >= thisYear) return thisYear;
+        if (fromDate < thisYear) return thisYear;
+        return valentineMidnight(year + 1);
+      }
 
-      countdownLabel.textContent = `Countdown to ${target.getFullYear()} Valentine’s Day`;
-      countdownDays.textContent = String(days);
-      countdownHours.textContent = String(hours).padStart(2, '0');
-      countdownMinutes.textContent = String(minutes).padStart(2, '0');
-      countdownSeconds.textContent = String(seconds).padStart(2, '0');
-    };
-
-    yesBtn.addEventListener('click', () => {
-      introScreen.classList.add('intro-hidden');
-      mainPage.classList.remove('page-hidden');
-      mainPage.classList.add('page-visible');
-      setRevealCopy();
-      updateCountdown();
-      burstSparkles();
-      startReasonsLoop();
-      window.setInterval(updateCountdown, 1000);
-    });
-
-    const rectToLocal = (rect, container) => ({
-      left: rect.left - container.left,
-      top: rect.top - container.top,
-      right: rect.right - container.left,
-      bottom: rect.bottom - container.top,
-      width: rect.width,
-      height: rect.height,
-    });
-
-    const isOverlapping = (a, b, padding = 8) =>
-      a.left < b.right + padding &&
-      a.right > b.left - padding &&
-      a.top < b.bottom + padding &&
-      a.bottom > b.top - padding;
-
-    const moveNoButton = () => {
-      const container = introActions.getBoundingClientRect();
-      const yesRect = rectToLocal(yesBtn.getBoundingClientRect(), container);
-      const yesCenterX = yesRect.left + yesRect.width / 2;
-      const yesCenterY = yesRect.top + yesRect.height / 2;
-      const btnWidth = noBtn.offsetWidth;
-      const btnHeight = noBtn.offsetHeight;
-      const maxX = Math.max(container.width - btnWidth, 0);
-      const maxY = Math.max(container.height - btnHeight, 0);
-
-      const minDistance = Math.max(yesRect.width, yesRect.height) * 1.2;
-      let nextX = 0;
-      let nextY = 0;
-      let placed = false;
-
-      for (let i = 0; i < 20; i += 1) {
-        const candidateX = Math.random() * maxX;
-        const candidateY = Math.random() * maxY;
-        const candidateRect = {
-          left: candidateX,
-          top: candidateY,
-          right: candidateX + btnWidth,
-          bottom: candidateY + btnHeight,
+      function remainingParts(now, target) {
+        const totalSeconds = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+        return {
+          days: Math.floor(totalSeconds / 86400),
+          hours: Math.floor((totalSeconds % 86400) / 3600),
+          minutes: Math.floor((totalSeconds % 3600) / 60),
+          seconds: totalSeconds % 60,
         };
-        const candidateCenterX = candidateX + btnWidth / 2;
-        const candidateCenterY = candidateY + btnHeight / 2;
-        const distance = Math.hypot(candidateCenterX - yesCenterX, candidateCenterY - yesCenterY);
-        if (!isOverlapping(candidateRect, yesRect, 12) && distance > minDistance) {
-          nextX = candidateX;
-          nextY = candidateY;
-          placed = true;
-          break;
+      }
+
+      let reasonIndex = 0;
+      let reasonsTimer = null;
+      let countdownTimer = null;
+      let revealed = false;
+      let suppressYesUntil = 0;
+      let fadeTimer = null;
+
+      function applyStaticCopy() {
+        document.title = CARD.documentTitle;
+        introTitle.textContent = CARD.intro.title;
+        introSubtitle.textContent = CARD.intro.subtitle;
+        introFootnote.textContent = CARD.intro.footnote;
+        yesBtn.textContent = CARD.intro.yesLabel;
+        noBtn.textContent = CARD.intro.noLabel;
+        signature.textContent = CARD.signature;
+        footer.textContent = CARD.footer;
+        reasonsList.replaceChildren();
+        CARD.reasons.forEach((reason) => {
+          const item = document.createElement("li");
+          item.textContent = reason;
+          reasonsList.appendChild(item);
+        });
+        setRevealCopy();
+      }
+
+      function setRevealCopy() {
+        const copy = isValentinesDay(new Date()) ? CARD.valentine : CARD.everyday;
+        headline.textContent = copy.headline;
+        subtitle.textContent = copy.subtitle;
+        message.textContent = copy.message;
+        reasonIndex = 0;
+        window.clearTimeout(fadeTimer);
+        reasons.classList.remove("is-fading");
+        reasons.textContent = CARD.reasons[0] || "";
+      }
+
+      function showReason(index) {
+        const next = CARD.reasons[index];
+        if (!next || reasons.textContent === next) return;
+        if (reduceMotion) {
+          reasons.textContent = next;
+          return;
+        }
+        reasons.classList.add("is-fading");
+        fadeTimer = window.setTimeout(() => {
+          reasons.textContent = next;
+          reasons.classList.remove("is-fading");
+        }, 180);
+      }
+
+      function startReasonsLoop() {
+        if (reasonsTimer || CARD.reasons.length < 2) return;
+        reasonsTimer = window.setInterval(() => {
+          reasonIndex = (reasonIndex + 1) % CARD.reasons.length;
+          showReason(reasonIndex);
+        }, 3200);
+      }
+
+      function stopReasonsLoop() {
+        window.clearInterval(reasonsTimer);
+        reasonsTimer = null;
+      }
+
+      function updateCountdown() {
+        const now = new Date();
+        if (isValentinesDay(now)) {
+          countdown.classList.add("is-today");
+          countdownLabel.textContent = CARD.countdownToday;
+          return;
+        }
+        countdown.classList.remove("is-today");
+        const target = getNextValentines(now);
+        const parts = remainingParts(now, target);
+        countdownLabel.textContent = CARD.countdownUpcoming.split("{year}").join(String(target.getFullYear()));
+        countdownDays.textContent = String(parts.days);
+        countdownHours.textContent = String(parts.hours).padStart(2, "0");
+        countdownMinutes.textContent = String(parts.minutes).padStart(2, "0");
+        countdownSeconds.textContent = String(parts.seconds).padStart(2, "0");
+      }
+
+      function burstSparkles() {
+        const burst = document.createElement("div");
+        burst.className = "sparkle-burst";
+        burst.setAttribute("aria-hidden", "true");
+        const count = 18;
+        for (let i = 0; i < count; i += 1) {
+          const spark = document.createElement("span");
+          spark.className = "sparkle-heart";
+          const angle = (Math.PI * 2 * i) / count;
+          const distance = 80 + Math.random() * 70;
+          spark.style.setProperty("--sparkle-x", `${Math.cos(angle) * distance}px`);
+          spark.style.setProperty("--sparkle-y", `${Math.sin(angle) * distance}px`);
+          spark.style.setProperty("--sparkle-duration", `${0.9 + Math.random() * 0.5}s`);
+          burst.appendChild(spark);
+        }
+        document.body.appendChild(burst);
+        window.setTimeout(() => burst.remove(), 1600);
+      }
+
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        introScreen.hidden = true;
+        mainPage.hidden = false;
+        if ("inert" in mainPage) mainPage.inert = false;
+        setRevealCopy();
+        updateCountdown();
+        if (!reduceMotion) burstSparkles();
+        startReasonsLoop();
+        countdownTimer = window.setInterval(updateCountdown, 1000);
+        headline.focus({ preventScroll: true });
+      }
+
+      function createHearts() {
+        if (reduceMotion) return;
+        const narrow = window.matchMedia("(max-width: 720px)").matches;
+        const heartCount = narrow ? 16 : 26;
+        for (let i = 0; i < heartCount; i += 1) {
+          const heart = document.createElement("span");
+          const duration = 9 + Math.random() * 7;
+          heart.className = "float-heart";
+          heart.style.left = `${Math.random() * 90}%`;
+          heart.style.setProperty("--duration", `${duration}s`);
+          heart.style.animationDelay = `${-Math.random() * duration}s`;
+          heart.style.setProperty("--scale", (0.55 + Math.random() * 0.75).toFixed(2));
+          heart.style.setProperty("--alpha", (0.35 + Math.random() * 0.45).toFixed(2));
+          heartsLayer.appendChild(heart);
         }
       }
 
-      if (!placed) {
-        nextX = yesCenterX < maxX / 2 ? maxX : 0;
-        nextY = yesCenterY < maxY / 2 ? maxY : 0;
+      function rectToLocal(rect, container) {
+        return {
+          left: rect.left - container.left,
+          top: rect.top - container.top,
+          right: rect.right - container.left,
+          bottom: rect.bottom - container.top,
+          width: rect.width,
+          height: rect.height,
+        };
       }
 
-      noBtn.style.left = `${nextX}px`;
-      noBtn.style.top = `${nextY}px`;
-    };
+      function isOverlapping(a, b, padding) {
+        return a.left < b.right + padding
+          && a.right > b.left - padding
+          && a.top < b.bottom + padding
+          && a.bottom > b.top - padding;
+      }
 
-    const dodgeIfClose = (event) => {
-      const btnBounds = noBtn.getBoundingClientRect();
-      const centerX = btnBounds.left + btnBounds.width / 2;
-      const centerY = btnBounds.top + btnBounds.height / 2;
-      const dx = event.clientX - centerX;
-      const dy = event.clientY - centerY;
-      const distance = Math.hypot(dx, dy);
-      if (distance < 110) {
+      function moveNoButton(pointer) {
+        const container = introActions.getBoundingClientRect();
+        if (container.width < 8 || container.height < 8) return;
+        const yesRect = rectToLocal(yesBtn.getBoundingClientRect(), container);
+        const btnWidth = noBtn.offsetWidth;
+        const btnHeight = noBtn.offsetHeight;
+        const pad = 2;
+        const maxX = Math.max(container.width - btnWidth - pad, pad);
+        const maxY = Math.max(container.height - btnHeight - pad, pad);
+        const yesCenterX = yesRect.left + yesRect.width / 2;
+        const yesCenterY = yesRect.top + yesRect.height / 2;
+        const minDistance = Math.min(Math.max(yesRect.width, yesRect.height) * 0.85, Math.hypot(maxX, maxY) * 0.45);
+        const pointerLocal = pointer && Number.isFinite(pointer.clientX)
+          ? { x: pointer.clientX - container.left, y: pointer.clientY - container.top }
+          : null;
+
+        let nextX = pad;
+        let nextY = pad;
+        let placed = false;
+
+        for (let i = 0; i < 24; i += 1) {
+          const candidateX = pad + Math.random() * Math.max(maxX - pad, 0);
+          const candidateY = pad + Math.random() * Math.max(maxY - pad, 0);
+          const candidateRect = {
+            left: candidateX,
+            top: candidateY,
+            right: candidateX + btnWidth,
+            bottom: candidateY + btnHeight,
+          };
+          const centerX = candidateX + btnWidth / 2;
+          const centerY = candidateY + btnHeight / 2;
+          const distance = Math.hypot(centerX - yesCenterX, centerY - yesCenterY);
+          const pointerDistance = pointerLocal
+            ? Math.hypot(centerX - pointerLocal.x, centerY - pointerLocal.y)
+            : Infinity;
+          if (!isOverlapping(candidateRect, yesRect, 8) && distance > minDistance && pointerDistance > 36) {
+            nextX = candidateX;
+            nextY = candidateY;
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          const corners = [[pad, pad], [maxX, pad], [pad, maxY], [maxX, maxY]];
+          corners.sort((a, b) => {
+            const da = Math.hypot(a[0] + btnWidth / 2 - yesCenterX, a[1] + btnHeight / 2 - yesCenterY);
+            const db = Math.hypot(b[0] + btnWidth / 2 - yesCenterX, b[1] + btnHeight / 2 - yesCenterY);
+            return db - da;
+          });
+          nextX = corners[0][0];
+          nextY = corners[0][1];
+        }
+
+        noBtn.style.left = `${Math.round(nextX)}px`;
+        noBtn.style.top = `${Math.round(nextY)}px`;
+      }
+
+      function dodgeIfClose(event) {
+        const bounds = noBtn.getBoundingClientRect();
+        const distance = Math.hypot(
+          event.clientX - (bounds.left + bounds.width / 2),
+          event.clientY - (bounds.top + bounds.height / 2),
+        );
+        const reach = event.pointerType === "touch" ? 72 : 96;
+        if (distance < reach) moveNoButton(event);
+      }
+
+      yesBtn.addEventListener("click", (event) => {
+        if (performance.now() < suppressYesUntil) {
+          event.preventDefault();
+          return;
+        }
+        reveal();
+      });
+
+      noBtn.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        suppressYesUntil = performance.now() + 450;
+        moveNoButton(event);
+      });
+
+      noBtn.addEventListener("mouseenter", () => moveNoButton());
+      noBtn.addEventListener("click", (event) => {
+        event.preventDefault();
         moveNoButton();
-      }
-    };
+      });
 
-    moveNoButton();
-    noBtn.addEventListener('mouseenter', moveNoButton);
-    noBtn.addEventListener('pointerdown', moveNoButton);
-    noBtn.addEventListener('touchstart', moveNoButton);
-    introActions.addEventListener('mousemove', dodgeIfClose);
-    introActions.addEventListener('touchstart', () => moveNoButton(), { passive: true });
-    introActions.addEventListener('touchmove', (event) => {
-      if (event.touches.length) {
-        dodgeIfClose(event.touches[0]);
+      introActions.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+        dodgeIfClose(event);
+      });
+
+      introActions.addEventListener("touchmove", (event) => {
+        if (event.touches.length) dodgeIfClose(event.touches[0]);
+      }, { passive: true });
+
+      window.addEventListener("resize", () => moveNoButton());
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => moveNoButton()).catch(() => {});
       }
-    });
-    noBtn.addEventListener('click', (event) => {
-      event.preventDefault();
-      moveNoButton();
-    });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!revealed) return;
+        if (document.hidden) {
+          stopReasonsLoop();
+          window.clearInterval(countdownTimer);
+          countdownTimer = null;
+          return;
+        }
+        updateCountdown();
+        startReasonsLoop();
+        if (!countdownTimer) countdownTimer = window.setInterval(updateCountdown, 1000);
+      });
+
+      try {
+        applyStaticCopy();
+        createHearts();
+        moveNoButton();
+      } finally {
+        document.documentElement.classList.add("is-ready");
+      }
+    }());
   </script>
 </body>
 </html>
