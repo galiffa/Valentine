@@ -244,11 +244,12 @@
     }
 
     .intro-actions {
-      position: relative;
-      display: grid;
-      place-items: center;
-      min-height: 168px;
-      width: min(320px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 16px 28px;
+      width: 100%;
       margin: 0 auto;
     }
 
@@ -289,18 +290,21 @@
       background: #fff;
       color: var(--rose-text);
       border: 1px solid rgba(194, 24, 91, 0.35);
-      position: absolute;
-      top: 0;
-      left: 0;
     }
 
-    body:not(.reduce-motion) .btn-no {
-      transition: left 0.22s ease, top 0.22s ease;
+    .intro-card > .btn-no.is-running {
+      position: absolute;
+      z-index: 2;
+      margin: 0;
+    }
+
+    body:not(.reduce-motion) .intro-card > .btn-no.is-running {
+      transition: left 0.32s ease, top 0.32s ease;
     }
 
     @media (hover: hover) and (pointer: fine) {
       .btn-yes:hover { transform: translateY(-2px); }
-      .btn-no:hover { transform: translateY(-1px); }
+      .btn-no:hover:not(.is-running) { transform: translateY(-1px); }
     }
 
     .btn:active { transform: translateY(1px) scale(0.98); }
@@ -667,7 +671,6 @@
     }
 
     @media (max-width: 420px) {
-      .intro-actions { min-height: 200px; }
       .reasons { min-height: 3.4em; }
     }
 
@@ -788,13 +791,13 @@
       if (reduceMotion) document.body.classList.add("reduce-motion");
 
       const introScreen = document.getElementById("introScreen");
+      const introCard = introScreen.querySelector(".intro-card");
       const mainPage = document.getElementById("mainPage");
       const introTitle = document.getElementById("introTitle");
       const introSubtitle = document.getElementById("introSubtitle");
       const introFootnote = document.getElementById("introFootnote");
       const yesBtn = document.getElementById("yesBtn");
       const noBtn = document.getElementById("noBtn");
-      const introActions = document.getElementById("introActions");
       const headline = document.getElementById("headline");
       const subtitle = document.getElementById("subtitle");
       const reasons = document.getElementById("reasons");
@@ -972,90 +975,200 @@
         }
       }
 
-      function rectToLocal(rect, container) {
-        return {
-          left: rect.left - container.left,
-          top: rect.top - container.top,
-          right: rect.right - container.left,
-          bottom: rect.bottom - container.top,
-          width: rect.width,
-          height: rect.height,
+      // No stays in a modest neighbourhood of its resting spot: about 170px
+      // around that home position, and never outside the card or the viewport.
+      const FLEE_MS = 340;
+      const HOME_RADIUS = 170;
+      const MIN_JUMP = 76;
+      let noRunning = false;
+      let noCooling = false;
+      let hoverLocked = false;
+      let lastPointerType = "mouse";
+      let homeOffset = null;
+      let lastMouse = null;
+
+      function captureHome() {
+        if (noRunning) return;
+        const yes = yesBtn.getBoundingClientRect();
+        const no = noBtn.getBoundingClientRect();
+        if (no.width < 2 || yes.width < 2) return;
+        homeOffset = {
+          dx: (no.left + no.width / 2) - (yes.left + yes.width / 2),
+          dy: (no.top + no.height / 2) - (yes.top + yes.height / 2),
         };
       }
 
-      function isOverlapping(a, b, padding) {
-        return a.left < b.right + padding
-          && a.right > b.left - padding
-          && a.top < b.bottom + padding
-          && a.bottom > b.top - padding;
+      function homeCenter() {
+        const yes = yesBtn.getBoundingClientRect();
+        return {
+          x: yes.left + yes.width / 2 + (homeOffset ? homeOffset.dx : 72),
+          y: yes.top + yes.height / 2 + (homeOffset ? homeOffset.dy : 0),
+        };
       }
 
-      function moveNoButton(pointer) {
-        const container = introActions.getBoundingClientRect();
-        if (container.width < 8 || container.height < 8) return;
-        const yesRect = rectToLocal(yesBtn.getBoundingClientRect(), container);
-        const btnWidth = noBtn.offsetWidth;
-        const btnHeight = noBtn.offsetHeight;
-        const pad = 2;
-        const maxX = Math.max(container.width - btnWidth - pad, pad);
-        const maxY = Math.max(container.height - btnHeight - pad, pad);
-        const yesCenterX = yesRect.left + yesRect.width / 2;
-        const yesCenterY = yesRect.top + yesRect.height / 2;
-        const minDistance = Math.min(Math.max(yesRect.width, yesRect.height) * 0.85, Math.hypot(maxX, maxY) * 0.45);
-        const pointerLocal = pointer && Number.isFinite(pointer.clientX)
-          ? { x: pointer.clientX - container.left, y: pointer.clientY - container.top }
-          : null;
-
-        let nextX = pad;
-        let nextY = pad;
-        let placed = false;
-
-        for (let i = 0; i < 24; i += 1) {
-          const candidateX = pad + Math.random() * Math.max(maxX - pad, 0);
-          const candidateY = pad + Math.random() * Math.max(maxY - pad, 0);
-          const candidateRect = {
-            left: candidateX,
-            top: candidateY,
-            right: candidateX + btnWidth,
-            bottom: candidateY + btnHeight,
-          };
-          const centerX = candidateX + btnWidth / 2;
-          const centerY = candidateY + btnHeight / 2;
-          const distance = Math.hypot(centerX - yesCenterX, centerY - yesCenterY);
-          const pointerDistance = pointerLocal
-            ? Math.hypot(centerX - pointerLocal.x, centerY - pointerLocal.y)
-            : Infinity;
-          if (!isOverlapping(candidateRect, yesRect, 8) && distance > minDistance && pointerDistance > 36) {
-            nextX = candidateX;
-            nextY = candidateY;
-            placed = true;
-            break;
-          }
-        }
-
-        if (!placed) {
-          const corners = [[pad, pad], [maxX, pad], [pad, maxY], [maxX, maxY]];
-          corners.sort((a, b) => {
-            const da = Math.hypot(a[0] + btnWidth / 2 - yesCenterX, a[1] + btnHeight / 2 - yesCenterY);
-            const db = Math.hypot(b[0] + btnWidth / 2 - yesCenterX, b[1] + btnHeight / 2 - yesCenterY);
-            return db - da;
-          });
-          nextX = corners[0][0];
-          nextY = corners[0][1];
-        }
-
-        noBtn.style.left = `${Math.round(nextX)}px`;
-        noBtn.style.top = `${Math.round(nextY)}px`;
+      function viewFrame() {
+        const vv = window.visualViewport;
+        const left = vv ? vv.offsetLeft : 0;
+        const top = vv ? vv.offsetTop : 0;
+        const width = vv ? vv.width : window.innerWidth;
+        const height = vv ? vv.height : window.innerHeight;
+        return {
+          left: left + 10,
+          top: top + 10,
+          right: left + width - 10,
+          bottom: top + height - 10,
+        };
       }
 
-      function dodgeIfClose(event) {
+      function dodgeZone(btnW, btnH) {
+        const home = homeCenter();
+        const card = introCard.getBoundingClientRect();
+        const view = viewFrame();
+        const edge = 12;
+        let left = home.x - HOME_RADIUS;
+        let top = home.y - HOME_RADIUS;
+        let right = home.x + HOME_RADIUS;
+        let bottom = home.y + HOME_RADIUS;
+        left = Math.max(left, card.left + edge, view.left);
+        top = Math.max(top, card.top + edge, view.top);
+        right = Math.min(right, card.right - edge, view.right);
+        bottom = Math.min(bottom, card.bottom - edge, view.bottom);
+        return {
+          minX: left,
+          minY: top,
+          maxX: Math.max(left, right - btnW),
+          maxY: Math.max(top, bottom - btnH),
+        };
+      }
+
+      function overlapsRect(x, y, w, h, rect, gap) {
+        return x < rect.right + gap
+          && x + w > rect.left - gap
+          && y < rect.bottom + gap
+          && y + h > rect.top - gap;
+      }
+
+      function overlapsYes(x, y, w, h) {
+        return overlapsRect(x, y, w, h, yesBtn.getBoundingClientRect(), 18);
+      }
+
+      function overlapsCopy(x, y, w, h) {
+        const gap = 8;
+        return overlapsRect(x, y, w, h, introTitle.getBoundingClientRect(), gap)
+          || overlapsRect(x, y, w, h, introSubtitle.getBoundingClientRect(), gap);
+      }
+
+      function toCard(x, y) {
+        const card = introCard.getBoundingClientRect();
+        return { x: x - card.left, y: y - card.top };
+      }
+
+      function pickDest(pointer) {
+        const w = noBtn.offsetWidth;
+        const h = noBtn.offsetHeight;
+        const zone = dodgeZone(w, h);
+        const current = noBtn.getBoundingClientRect();
+        const px = pointer && Number.isFinite(pointer.clientX) ? pointer.clientX : current.left + w / 2;
+        const py = pointer && Number.isFinite(pointer.clientY) ? pointer.clientY : current.top + h / 2;
+        const spanX = Math.max(zone.maxX - zone.minX, 0);
+        const spanY = Math.max(zone.maxY - zone.minY, 0);
+        const options = [];
+
+        for (let i = 0; i < 48; i += 1) {
+          const x = zone.minX + Math.random() * spanX;
+          const y = zone.minY + Math.random() * spanY;
+          if (overlapsYes(x, y, w, h) || overlapsCopy(x, y, w, h)) continue;
+          const fromCurrent = Math.hypot(x - current.left, y - current.top);
+          const fromPointer = Math.hypot(x + w / 2 - px, y + h / 2 - py);
+          if (fromCurrent < MIN_JUMP || fromPointer < MIN_JUMP) continue;
+          options.push({ x, y });
+        }
+
+        if (options.length) return options[Math.floor(Math.random() * options.length)];
+
+        const corners = [
+          [zone.minX, zone.minY],
+          [zone.maxX, zone.minY],
+          [zone.minX, zone.maxY],
+          [zone.maxX, zone.maxY],
+        ];
+        corners.sort((a, b) => {
+          const da = Math.hypot(a[0] + w / 2 - px, a[1] + h / 2 - py);
+          const db = Math.hypot(b[0] + w / 2 - px, b[1] + h / 2 - py);
+          return db - da;
+        });
+        for (let i = 0; i < corners.length; i += 1) {
+          const [x, y] = corners[i];
+          if (!overlapsYes(x, y, w, h) && !overlapsCopy(x, y, w, h)) return { x, y };
+        }
+        for (let i = 0; i < corners.length; i += 1) {
+          const [x, y] = corners[i];
+          if (!overlapsYes(x, y, w, h)) return { x, y };
+        }
+        return { x: corners[0][0], y: corners[0][1] };
+      }
+
+      function ensureRunning() {
+        if (noRunning) return;
+        captureHome();
+        const rect = noBtn.getBoundingClientRect();
+        const local = toCard(rect.left, rect.top);
+        introCard.appendChild(noBtn);
+        noBtn.classList.add("is-running");
+        noBtn.style.transition = "none";
+        noBtn.style.left = `${local.x}px`;
+        noBtn.style.top = `${local.y}px`;
+        void noBtn.offsetWidth;
+        noBtn.style.transition = "";
+        noRunning = true;
+      }
+
+      function flee(pointer) {
+        if (noCooling || revealed) return;
+        ensureRunning();
+        const dest = pickDest(pointer);
+        const local = toCard(dest.x, dest.y);
+        noCooling = true;
+        noBtn.style.pointerEvents = "none";
+        noBtn.style.left = `${Math.round(local.x)}px`;
+        noBtn.style.top = `${Math.round(local.y)}px`;
+        window.setTimeout(() => {
+          noBtn.style.pointerEvents = "";
+          noCooling = false;
+          // The button has left the pointer, but mouseleave often never fires
+          // while pointer-events is none, which would freeze the next hop.
+          if (!lastMouse || !pointerOverNo(lastMouse.x, lastMouse.y)) hoverLocked = false;
+        }, reduceMotion ? 40 : FLEE_MS);
+      }
+
+      function pointerOverNo(x, y) {
         const bounds = noBtn.getBoundingClientRect();
-        const distance = Math.hypot(
-          event.clientX - (bounds.left + bounds.width / 2),
-          event.clientY - (bounds.top + bounds.height / 2),
-        );
-        const reach = event.pointerType === "touch" ? 72 : 96;
-        if (distance < reach) moveNoButton(event);
+        return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+      }
+
+      function clampRunning() {
+        if (!noRunning) {
+          captureHome();
+          return;
+        }
+        const w = noBtn.offsetWidth;
+        const h = noBtn.offsetHeight;
+        const zone = dodgeZone(w, h);
+        const rect = noBtn.getBoundingClientRect();
+        let x = Math.min(Math.max(rect.left, zone.minX), zone.maxX);
+        let y = Math.min(Math.max(rect.top, zone.minY), zone.maxY);
+        if (overlapsYes(x, y, w, h) || overlapsCopy(x, y, w, h)) {
+          const dest = pickDest(null);
+          x = dest.x;
+          y = dest.y;
+        }
+        const local = toCard(x, y);
+        const previous = noBtn.style.transition;
+        noBtn.style.transition = "none";
+        noBtn.style.left = `${Math.round(local.x)}px`;
+        noBtn.style.top = `${Math.round(local.y)}px`;
+        void noBtn.offsetWidth;
+        noBtn.style.transition = previous;
       }
 
       yesBtn.addEventListener("click", (event) => {
@@ -1067,29 +1180,39 @@
       });
 
       noBtn.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        lastPointerType = event.pointerType || "mouse";
         event.preventDefault();
-        suppressYesUntil = performance.now() + 450;
-        moveNoButton(event);
+        suppressYesUntil = performance.now() + 500;
+        hoverLocked = true;
+        flee(event);
       });
 
-      noBtn.addEventListener("mouseenter", () => moveNoButton());
+      noBtn.addEventListener("mouseenter", (event) => {
+        if (lastPointerType !== "mouse" || hoverLocked || noCooling) return;
+        hoverLocked = true;
+        flee(event);
+      });
+
+      noBtn.addEventListener("mouseleave", () => {
+        hoverLocked = false;
+      });
+
+      document.addEventListener("mousemove", (event) => {
+        lastMouse = { x: event.clientX, y: event.clientY };
+      });
+
       noBtn.addEventListener("click", (event) => {
         event.preventDefault();
-        moveNoButton();
+        if (event.detail === 0) flee(null);
       });
 
-      introActions.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "touch") return;
-        dodgeIfClose(event);
-      });
-
-      introActions.addEventListener("touchmove", (event) => {
-        if (event.touches.length) dodgeIfClose(event.touches[0]);
-      }, { passive: true });
-
-      window.addEventListener("resize", () => moveNoButton());
+      window.addEventListener("resize", clampRunning);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", clampRunning);
+      }
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => moveNoButton()).catch(() => {});
+        document.fonts.ready.then(() => captureHome()).catch(() => {});
       }
 
       document.addEventListener("visibilitychange", () => {
@@ -1108,7 +1231,7 @@
       try {
         applyStaticCopy();
         createHearts();
-        moveNoButton();
+        captureHome();
       } finally {
         document.documentElement.classList.add("is-ready");
       }
