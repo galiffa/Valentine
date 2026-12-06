@@ -975,36 +975,20 @@
         }
       }
 
-      // No stays in a modest neighbourhood of its resting spot: about 170px
-      // around that home position, and never outside the card or the viewport.
+      // No wanders most of the card: about 280px around the card's center,
+      // still clamped to the card and the viewport. The old 170px circle was
+      // centered on No's home, which sits to the right of Yes, so the left
+      // side of the card was outside the zone and every hop went right.
       const FLEE_MS = 340;
-      const HOME_RADIUS = 170;
+      const ZONE_RADIUS = 280;
       const MIN_JUMP = 76;
+      const SIDES = ["left", "right", "up", "down"];
       let noRunning = false;
       let noCooling = false;
       let hoverLocked = false;
       let lastPointerType = "mouse";
-      let homeOffset = null;
       let lastMouse = null;
-
-      function captureHome() {
-        if (noRunning) return;
-        const yes = yesBtn.getBoundingClientRect();
-        const no = noBtn.getBoundingClientRect();
-        if (no.width < 2 || yes.width < 2) return;
-        homeOffset = {
-          dx: (no.left + no.width / 2) - (yes.left + yes.width / 2),
-          dy: (no.top + no.height / 2) - (yes.top + yes.height / 2),
-        };
-      }
-
-      function homeCenter() {
-        const yes = yesBtn.getBoundingClientRect();
-        return {
-          x: yes.left + yes.width / 2 + (homeOffset ? homeOffset.dx : 72),
-          y: yes.top + yes.height / 2 + (homeOffset ? homeOffset.dy : 0),
-        };
-      }
+      let lastSide = null;
 
       function viewFrame() {
         const vv = window.visualViewport;
@@ -1021,18 +1005,15 @@
       }
 
       function dodgeZone(btnW, btnH) {
-        const home = homeCenter();
         const card = introCard.getBoundingClientRect();
         const view = viewFrame();
-        const edge = 12;
-        let left = home.x - HOME_RADIUS;
-        let top = home.y - HOME_RADIUS;
-        let right = home.x + HOME_RADIUS;
-        let bottom = home.y + HOME_RADIUS;
-        left = Math.max(left, card.left + edge, view.left);
-        top = Math.max(top, card.top + edge, view.top);
-        right = Math.min(right, card.right - edge, view.right);
-        bottom = Math.min(bottom, card.bottom - edge, view.bottom);
+        const edge = 10;
+        const centerX = (card.left + card.right) / 2;
+        const centerY = (card.top + card.bottom) / 2;
+        const left = Math.max(card.left + edge, view.left, centerX - ZONE_RADIUS);
+        const top = Math.max(card.top + edge, view.top, centerY - ZONE_RADIUS);
+        const right = Math.min(card.right - edge, view.right, centerX + ZONE_RADIUS);
+        const bottom = Math.min(card.bottom - edge, view.bottom, centerY + ZONE_RADIUS);
         return {
           minX: left,
           minY: top,
@@ -1049,11 +1030,11 @@
       }
 
       function overlapsYes(x, y, w, h) {
-        return overlapsRect(x, y, w, h, yesBtn.getBoundingClientRect(), 18);
+        return overlapsRect(x, y, w, h, yesBtn.getBoundingClientRect(), 12);
       }
 
       function overlapsCopy(x, y, w, h) {
-        const gap = 8;
+        const gap = 4;
         return overlapsRect(x, y, w, h, introTitle.getBoundingClientRect(), gap)
           || overlapsRect(x, y, w, h, introSubtitle.getBoundingClientRect(), gap);
       }
@@ -1068,23 +1049,81 @@
         const h = noBtn.offsetHeight;
         const zone = dodgeZone(w, h);
         const current = noBtn.getBoundingClientRect();
-        const px = pointer && Number.isFinite(pointer.clientX) ? pointer.clientX : current.left + w / 2;
-        const py = pointer && Number.isFinite(pointer.clientY) ? pointer.clientY : current.top + h / 2;
-        const spanX = Math.max(zone.maxX - zone.minX, 0);
-        const spanY = Math.max(zone.maxY - zone.minY, 0);
-        const options = [];
+        const cx = current.left + w / 2;
+        const cy = current.top + h / 2;
+        const px = pointer && Number.isFinite(pointer.clientX) ? pointer.clientX : cx;
+        const py = pointer && Number.isFinite(pointer.clientY) ? pointer.clientY : cy;
+        const title = introTitle.getBoundingClientRect();
+        const warning = introSubtitle.getBoundingClientRect();
+        const yes = yesBtn.getBoundingClientRect();
+        const upTop = title.bottom + 4;
+        const upBottom = warning.top - 4 - h;
+        const downTop = yes.bottom + 12;
+        const groups = { left: [], right: [], up: [], down: [] };
 
-        for (let i = 0; i < 48; i += 1) {
-          const x = zone.minX + Math.random() * spanX;
-          const y = zone.minY + Math.random() * spanY;
-          if (overlapsYes(x, y, w, h) || overlapsCopy(x, y, w, h)) continue;
-          const fromCurrent = Math.hypot(x - current.left, y - current.top);
-          const fromPointer = Math.hypot(x + w / 2 - px, y + h / 2 - py);
-          if (fromCurrent < MIN_JUMP || fromPointer < MIN_JUMP) continue;
-          options.push({ x, y });
+        function addSpot(side, x, y) {
+          const clampedX = Math.min(Math.max(x, zone.minX), zone.maxX);
+          const clampedY = Math.min(Math.max(y, zone.minY), zone.maxY);
+          if (overlapsYes(clampedX, clampedY, w, h) || overlapsCopy(clampedX, clampedY, w, h)) return;
+          const dist = Math.hypot(clampedX + w / 2 - cx, clampedY + h / 2 - cy);
+          const fromPointer = Math.hypot(clampedX + w / 2 - px, clampedY + h / 2 - py);
+          if (dist < MIN_JUMP || fromPointer < MIN_JUMP) return;
+          groups[side].push({ x: clampedX, y: clampedY });
         }
 
-        if (options.length) return options[Math.floor(Math.random() * options.length)];
+        // Fixed spots across the card, not a cloud centered on No's home.
+        // Home sits to the right of Yes, so sampling around it never reached left.
+        const leftX = zone.minX;
+        const midX = (zone.minX + zone.maxX) / 2;
+        const rightX = zone.maxX;
+        if (upBottom >= upTop) {
+          const y = (upTop + upBottom) / 2;
+          addSpot("left", leftX, y);
+          addSpot("up", midX, y);
+          addSpot("right", rightX, y);
+          addSpot("up", (leftX + midX) / 2, y);
+          addSpot("up", (midX + rightX) / 2, y);
+        }
+        if (zone.maxY >= downTop) {
+          const y = (downTop + zone.maxY) / 2;
+          addSpot("left", leftX, y);
+          addSpot("down", midX, y);
+          addSpot("right", rightX, y);
+          addSpot("down", (leftX + midX) / 2, y);
+          addSpot("down", (midX + rightX) / 2, y);
+        }
+        const besideY = Math.min(zone.maxY, Math.max(zone.minY, yes.top + (yes.height - h) / 2));
+        addSpot("left", yes.left - 12 - w, besideY);
+        addSpot("right", yes.right + 12, besideY);
+
+        const pointerDx = cx - px;
+        const pointerDy = cy - py;
+        let away = null;
+        if (Math.hypot(pointerDx, pointerDy) > 28) {
+          away = Math.abs(pointerDx) > Math.abs(pointerDy)
+            ? (pointerDx > 0 ? "right" : "left")
+            : (pointerDy > 0 ? "down" : "up");
+        }
+
+        const open = SIDES.filter((side) => groups[side].length);
+        const fresh = open.filter((side) => side !== lastSide);
+        const pool = fresh.length ? fresh : open;
+        if (pool.length) {
+          const weights = pool.map((side) => (side === away ? 1.6 : 1));
+          let roll = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+          let chosen = pool[0];
+          for (let i = 0; i < pool.length; i += 1) {
+            roll -= weights[i];
+            if (roll <= 0) {
+              chosen = pool[i];
+              break;
+            }
+          }
+          const spots = groups[chosen];
+          const spot = spots[Math.floor(Math.random() * spots.length)];
+          lastSide = chosen;
+          return spot;
+        }
 
         const corners = [
           [zone.minX, zone.minY],
@@ -1101,16 +1140,11 @@
           const [x, y] = corners[i];
           if (!overlapsYes(x, y, w, h) && !overlapsCopy(x, y, w, h)) return { x, y };
         }
-        for (let i = 0; i < corners.length; i += 1) {
-          const [x, y] = corners[i];
-          if (!overlapsYes(x, y, w, h)) return { x, y };
-        }
-        return { x: corners[0][0], y: corners[0][1] };
+        return { x: zone.minX, y: zone.minY };
       }
 
       function ensureRunning() {
         if (noRunning) return;
-        captureHome();
         const rect = noBtn.getBoundingClientRect();
         const local = toCard(rect.left, rect.top);
         introCard.appendChild(noBtn);
@@ -1147,10 +1181,7 @@
       }
 
       function clampRunning() {
-        if (!noRunning) {
-          captureHome();
-          return;
-        }
+        if (!noRunning) return;
         const w = noBtn.offsetWidth;
         const h = noBtn.offsetHeight;
         const zone = dodgeZone(w, h);
@@ -1211,9 +1242,6 @@
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", clampRunning);
       }
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => captureHome()).catch(() => {});
-      }
 
       document.addEventListener("visibilitychange", () => {
         if (!revealed) return;
@@ -1231,7 +1259,6 @@
       try {
         applyStaticCopy();
         createHearts();
-        captureHome();
       } finally {
         document.documentElement.classList.add("is-ready");
       }
